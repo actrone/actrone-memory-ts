@@ -148,7 +148,13 @@ export function hybridRank(params: {
   const documents = new Map<string, string>();
   const byId = new Map<string, MemoryEntry>();
 
-  for (const entry of params.entries) {
+  // Newest first, the later write first when two share a timestamp. Every channel below sorts
+  // stably, so each one breaks its ties in this order. Without it the ranking depended on whether
+  // the clock happened to tick between two writes.
+  const newestFirst = [...params.entries]
+    .reverse()
+    .sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
+  for (const entry of newestFirst) {
     if (!entry.embedding) continue;
     const s = cosineSimilarity(params.queryEmbedding, entry.embedding);
     if (s < params.threshold) continue;

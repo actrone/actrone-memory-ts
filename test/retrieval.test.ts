@@ -117,3 +117,29 @@ describe("hybridRank", () => {
     expect(ranked[0]?.relevanceScore).toBeGreaterThan(0);
   });
 });
+
+describe("hybridRank ties", () => {
+  // stepMs 0 is a coarse clock (every write lands in one tick), 1 a fine one.
+  it.each([
+    { queryText: "refund window", stepMs: 0 },
+    { queryText: "refund window", stepMs: 1 },
+    { queryText: undefined, stepMs: 0 },
+    { queryText: undefined, stepMs: 1 },
+  ])("ranks the later write first (query $queryText, step $stepMs ms)", ({ queryText, stepMs }) => {
+    const start = Date.now() - 1000;
+    const entries = ["first", "second", "third"].map((id, i) => ({
+      ...entry(id, "the refund window is thirty days", [1, 0]),
+      timestamp: new Date(start + i * stepMs).toISOString(),
+    }));
+    const ranked = hybridRank({
+      entries,
+      queryEmbedding: [1, 0],
+      queryText,
+      threshold: 0.5,
+      relevanceWeight: 0.7,
+      recencyWeight: 0.3,
+      limit: 3,
+    });
+    expect(ranked.map((e) => e.id)).toEqual(["third", "second", "first"]);
+  });
+});

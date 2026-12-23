@@ -6,6 +6,14 @@ All notable changes to `actrone-memory` are documented here. The format is based
 
 ---
 
+## [Unreleased]
+
+### Fixed
+
+- **Recall no longer depends on the machine's clock.** Long-term memories that tied on a ranking signal
+  came back oldest first when they were written within one clock tick and in mixed order otherwise, so
+  the same calls could return different results from run to run. The later write now wins a tie.
+
 ## [0.2.0] - 2026-10-17
 
 ### Added
