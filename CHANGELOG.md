@@ -8,6 +8,8 @@ All notable changes to `actrone-memory` are documented here. The format is based
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-23
+
 ### Fixed
 
 - **Recall no longer depends on the machine's clock.** Long-term memories that tied on a ranking signal
